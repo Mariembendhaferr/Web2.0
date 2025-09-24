@@ -1,0 +1,20 @@
+{% if authors is defined and authors is not empty %}
+        {% set nbt=0 %}
+    {% for author in authors %}
+        Id de l'auteur : {{ author.id }} <br>
+        Image de l'auteur : <img src="{{ author.picture }}" alt="{{ author.username }}" width="50"> <br>
+        Username : {{ author.username | upper }} <br>
+        Email : {{ author.email }} <br>
+        Numero de livres : {{ author.nb_books }} <br>
+        {% set nbt= nbt + author.nb_books %}
+        <a href="{{ path('detail_author', {'id': author.id}) }}">Details</a> <br>
+        <hr>
+    {% else %}
+        <p>Pas d'auteur trouvé</p>
+    {% endfor %}
+{% else %}
+    <p>Pas d'auteur trouvé</p>
+{% endif %}
+
+Nombre des auteurs : {{ authors | length }} <br>
+Nombre total des livres de tous les auteurs : {{ nbt }} 
