@@ -5,6 +5,9 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Repository\AuthorRepository;
+use Doctrine\Persistence\ManagerRegistry;
+use App\Entity\Author;
 
 final class AuthorController extends AbstractController
 {
@@ -15,6 +18,68 @@ final class AuthorController extends AbstractController
             'controller_name' => 'AuthorController',
         ]);
     }
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    #[Route('/getAll', name: 'app_get')]
+    public function getAllAuthor(AuthorRepository $authorRepo): Response
+    {
+        $authors = $authorRepo->findAll();
+        
+        return $this->render('author/index.html.twig', [
+            'authors' => $authors,
+        ]);
+    }
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    #[Route('/addAll', name: 'app_add')]
+    public function addAllAuthor(ManagerRegistry $em): Response
+    {
+      $auth1 = new Author();
+      $auth1->setUsername('Victor Hugo');
+      $auth1->setEmail('victor@esprit.tn');
+
+      $auth2 = new Author();
+      $auth2->setUsername('Glory');
+      $auth2->setEmail('Glory@esprit.tn');
+
+      $em->getManager()->persist($auth1);
+      $em->getManager()->persist($auth2);
+      $em->getManager()->flush();
+      
+      return new Response('Ajout avec success');
+    }
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    #[Route('/rmAll/{id}', name: 'app_rm')]
+    public function deleteAuthor(AuthorRepository $authorRepo,ManagerRegistry $em, $id): Response
+    {
+        $author = $authorRepo->find($id);
+        if (!$author) {
+            throw $this->createNotFoundException(
+                'No author found for id '.$id
+            );
+        }
+        $em->getManager()->remove($author);
+        $em->getManager()->flush();
+      
+      return new Response('delete avec success');
+    }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    #[Route('/editAll/{id}', name: 'app_edit')]
+    public function editAuthor(AuthorRepository $authorRepo,ManagerRegistry $em, $id): Response
+    {
+        $author = $authorRepo->find($id);
+        if (!$author) {
+            throw $this->createNotFoundException(
+                'No author found for id '.$id
+            );
+        }
+        $author->setUsername('Updated Name');
+        $author->setEmail('updated@email.com');
+    
+        $em->getManager()->flush();
+    
+        return new Response('Author updated successfully!');
+    }
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////    
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     #[Route('/author/list', name: 'list_author')]
     public function listAuthors(): Response

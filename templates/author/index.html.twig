@@ -1,20 +1,44 @@
-{% extends 'base.html.twig' %}
+{# templates/author/index.html.twig #}
 
-{% block title %}Hello AuthorController!{% endblock %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Liste des auteurs</title>
+</head>
+<body>
+    <h1>Liste des auteurs</h1>
+    
+    <table border="1">
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Email</th>
+        </tr>
+        
+        {% for author in authors %}
+        <tr>
+            <td>{{ author.id }}</td>
+            <td>{{ author.username }}</td>
+            <td>{{ author.email }}</td>
+            <td>
+                <a href="{{ path('app_rm', {'id': author.id}) }}" 
+                    class="delete-link"
+                    onclick="return confirm('Are you sure you want to delete {{ author.username }}?')">
+                    Delete
+                </a>
+            </td>
 
-{% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+            <td>
+                <a href="{{ path('app_edit', {'id': author.id}) }}" 
+                    class="edit-link"
+                    onclick="return confirm('Are you sure you want to edit {{ author.username }}?')">
+                    Edit
+                </a>
+            </td>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
-
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/Users/marie/OneDrive/Desktop/Web2.0/src/Controller/AuthorController.php</code></li>
-        <li>Your template at <code>C:/Users/marie/OneDrive/Desktop/Web2.0/templates/author/index.html.twig</code></li>
-    </ul>
-</div>
-{% endblock %}
+        </tr>
+        {% endfor %}
+    </table>
+    
+</body>
+</html>
